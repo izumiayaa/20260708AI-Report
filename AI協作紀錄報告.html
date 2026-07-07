@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI協作紀錄報告｜從需求到規格書的智慧升級</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#12213a;
+    --bg-deep2:#1c3358;
+    --accent-orange:#2f6fed;
+    --accent-orange2:#5b9bff;
+    --accent-purple:#6d5bd0;
+    --bg-light:#faf7ff;
+    --card-bg:#ffffff;
+    --text-dark:#2d2440;
+    --text-mid:#5c5470;
+    --border-soft:#ecE5fb;
+    --teal:#0f9d8c; --teal-bg:#e3f8f5;
+    --amber:#c9770a; --amber-bg:#fff2df;
+    --green:#2f9e44; --green-bg:#e9fbee;
+    --rose:#c14d5c; --rose-bg:#fdeef0;
+    --gray:#64748b; --gray-bg:#eef1f5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg-light);
+    color:var(--text-dark);
+    line-height:1.75;
+  }
+  a{color:var(--accent-purple);}
+
+  /* ---- Top Nav ---- */
+  .topnav{
+    position:sticky; top:0; z-index:100;
+    background:rgba(27,19,48,0.92);
+    backdrop-filter:blur(6px);
+    display:flex; align-items:center; gap:6px;
+    padding:10px 20px; overflow-x:auto;
+    white-space:nowrap;
+  }
+  .topnav a{
+    color:#e9e2ff; text-decoration:none; font-size:13px; font-weight:500;
+    padding:6px 12px; border-radius:20px; transition:.2s;
+  }
+  .topnav a:hover{background:var(--accent-orange); color:#fff;}
+
+  /* ---- Hero ---- */
+  .hero{
+    background:radial-gradient(circle at 20% 20%, var(--bg-deep2), var(--bg-deep) 70%);
+    color:#fff; padding:70px 24px 60px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .hero h1{
+    font-size:clamp(28px,4vw,44px); margin:0 0 12px; font-weight:900;
+    background:linear-gradient(90deg,var(--accent-orange2),#fff 60%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.subtitle{font-size:clamp(15px,2vw,19px); color:#dcd3fa; max-width:700px; margin:0 auto 24px;}
+
+  main{max-width:980px; margin:0 auto; padding:0 20px;}
+  section{padding:56px 0; border-bottom:1px solid var(--border-soft);}
+  section:last-of-type{border-bottom:none;}
+
+  h2.section-title{
+    font-size:clamp(22px,3vw,30px); margin:0 0 8px; display:flex; align-items:center; gap:10px;
+  }
+  p.section-lead{color:var(--text-mid); margin:0 0 32px; max-width:680px;}
+
+  /* ---- Intro ---- */
+  .intro-box{
+    background:var(--card-bg); border-radius:16px; padding:28px 32px;
+    box-shadow:0 6px 24px rgba(139,92,246,0.08); border:1px solid var(--border-soft);
+    font-size:16px; color:var(--text-mid);
+  }
+
+  /* ---- SOP flow (branching) ---- */
+  .sop-flow{display:flex; flex-direction:column; align-items:center; gap:2px;}
+  .sop-step{
+    background:var(--card-bg); border:1px solid var(--border-soft); border-radius:14px;
+    padding:16px 24px; text-align:center; font-size:14.5px; font-weight:600; color:var(--text-dark);
+    box-shadow:0 4px 14px rgba(45,36,64,0.06); max-width:520px; width:100%;
+  }
+  .sop-step.highlight{
+    background:linear-gradient(160deg,var(--bg-deep2),var(--bg-deep)); color:#fff; border:none;
+  }
+  .sop-arrow{font-size:22px; color:var(--accent-purple); line-height:1; margin:2px 0;}
+  .sop-branch{display:flex; gap:28px; width:100%; max-width:940px; justify-content:center; align-items:flex-start; margin:2px 0;}
+  @media(max-width:720px){.sop-branch{flex-direction:column; align-items:center;}}
+  .sop-path{
+    display:flex; flex-direction:column; align-items:center; gap:2px; flex:1; min-width:0;
+    border:1.5px dashed #cfc4f2; border-radius:18px; padding:16px 14px 14px; background:rgba(255,255,255,0.55);
+  }
+  .sop-path-label{
+    font-size:12px; font-weight:700; color:var(--accent-purple); background:#f6f1ff;
+    padding:5px 16px; border-radius:20px; margin-bottom:8px;
+  }
+  .sop-path .sop-step{font-size:13.5px; padding:14px 18px;}
+  .sop-merge{width:100%; max-width:940px; display:flex; justify-content:center; margin:2px 0;}
+  .sop-merge svg{width:220px; height:38px; display:block;}
+  .sop-merge-fallback{display:none;}
+  @media(max-width:720px){
+    .sop-merge{display:none;}
+    .sop-merge-fallback{display:block;}
+  }
+
+  /* ---- Agent squad ---- */
+  .agent-squad{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-bottom:32px;}
+  @media(max-width:800px){.agent-squad{grid-template-columns:1fr;}}
+  .agent-card{
+    background:linear-gradient(160deg,#fff,var(--bg-light)); border:2px solid var(--border-soft); border-radius:22px;
+    padding:36px 26px; text-align:center; box-shadow:0 10px 28px rgba(45,36,64,0.09);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .agent-card:hover{transform:translateY(-6px); box-shadow:0 16px 32px rgba(109,91,208,0.18);}
+  .agent-avatar{font-size:72px; margin-bottom:14px; line-height:1;}
+  .agent-card h3{font-size:22px; margin:0 0 6px;}
+  .agent-role{font-size:13px; color:var(--accent-purple); font-weight:700; margin:0 0 16px; text-transform:uppercase; letter-spacing:.5px;}
+  .agent-desc{font-size:13.5px; color:var(--text-mid); text-align:left; margin:0; line-height:1.7;}
+
+  .agent-extra{display:flex; flex-direction:column; gap:14px;}
+  .agent-extra-item{display:flex; gap:16px; align-items:flex-start; background:var(--card-bg); border:1px solid var(--border-soft); border-radius:14px; padding:18px 22px;}
+  .agent-extra-icon{font-size:30px; flex-shrink:0;}
+  .agent-extra-item strong{display:block; margin-bottom:4px; font-size:14.5px;}
+  .agent-extra-item p{margin:0; font-size:13.5px; color:var(--text-mid);}
+
+  /* ---- Compare tables ---- */
+  .compare-wrap{margin-bottom:36px;}
+  .compare-wrap h3{font-size:16px; margin:0 0 12px;}
+  table.compare{width:100%; border-collapse:collapse; background:var(--card-bg); border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(45,36,64,0.06);}
+  table.compare th, table.compare td{padding:12px 14px; font-size:13.5px; text-align:left; border-bottom:1px solid var(--border-soft);}
+  table.compare th{background:var(--bg-deep); color:#fff; font-weight:700;}
+  table.compare tr:last-child td{border-bottom:none;}
+  table.compare td:first-child{font-weight:700; color:var(--text-dark); width:22%;}
+  table.compare tr:nth-child(even){background:#faf8ff;}
+
+  /* ---- Benefit stat ---- */
+  .stat-highlight{
+    background:linear-gradient(160deg,var(--bg-deep2),var(--bg-deep)); color:#fff; border-radius:16px;
+    padding:28px 24px; text-align:center; max-width:420px; margin:0 0 24px;
+  }
+  .stat-highlight .stat-num-big{font-size:30px; font-weight:900; margin-bottom:8px;}
+  .stat-highlight .stat-label-big{font-size:14px; color:#d9cffb;}
+
+  /* ---- Generic content list ---- */
+  .content-list{margin:0; padding-left:20px; color:var(--text-mid); font-size:14.5px;}
+  .content-list li{margin-bottom:10px;}
+
+  /* ---- Feels cards (現在的難題) ---- */
+  .feels-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  @media(max-width:800px){.feels-grid{grid-template-columns:1fr;}}
+  .feels-card{background:var(--rose-bg); border:1px solid #f6cdd2; border-radius:16px; padding:22px 20px;}
+  .feels-emoji{font-size:32px; margin-bottom:10px;}
+  .feels-quote{font-size:14.5px; font-weight:700; color:var(--rose); margin:0 0 8px; line-height:1.5;}
+  .feels-desc{font-size:13px; color:var(--text-mid); margin:0;}
+
+  /* ---- Future cards (未來方向) ---- */
+  .future-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  @media(max-width:800px){.future-grid{grid-template-columns:1fr;}}
+  .future-card{background:#f3f0ff; border:1px solid #ddd6fe; border-radius:16px; padding:22px 20px;}
+  .future-emoji{font-size:32px; margin-bottom:10px;}
+  .future-title{font-size:14.5px; font-weight:700; color:var(--accent-purple); margin:0 0 8px; line-height:1.5;}
+  .future-desc{font-size:13px; color:var(--text-mid); margin:0;}
+
+  /* ---- Landed table ---- */
+  table.landed{width:100%; border-collapse:collapse; background:var(--card-bg); border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(45,36,64,0.06);}
+  table.landed th, table.landed td{padding:14px; font-size:13.5px; border-bottom:1px solid var(--border-soft); text-align:left;}
+  table.landed th{background:var(--bg-deep); color:#fff;}
+  table.landed tr:last-child td{border-bottom:none;}
+  .badge{display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700;}
+  .badge-teal{background:var(--teal-bg); color:var(--teal);}
+  .badge-amber{background:var(--amber-bg); color:var(--amber);}
+  .badge-green{background:var(--green-bg); color:var(--green);}
+  .badge-gray{background:var(--gray-bg); color:var(--gray);}
+  .mini-link{font-size:12.5px; color:var(--accent-purple); border:1.5px solid var(--accent-purple); padding:3px 10px; border-radius:14px; text-decoration:none; display:inline-block; transition:.2s;}
+  .mini-link:hover{background:var(--accent-purple); color:#fff;}
+  .mini-link-pending{border-style:dashed; opacity:.65; pointer-events:none;}
+  .mini-link-pending:hover{background:none; color:var(--accent-purple);}
+
+  footer{
+    background:var(--bg-deep); color:#c9bdf0; text-align:center; padding:34px 20px; font-size:13px;
+  }
+  footer strong{color:#fff;}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="#top">🏠 首頁</a>
+  <a href="#intro">📌 前言</a>
+  <a href="#flow">🔄 協作流程</a>
+  <a href="#agent">🤖 Agent 小隊</a>
+  <a href="#landed">✅ 套用案例</a>
+  <a href="#benefit">📈 效益</a>
+  <a href="#compare">⚖️ 工具比較</a>
+  <a href="#issues">🧩 現在的難題</a>
+  <a href="#future">🔭 未來方向</a>
+</nav>
+
+<header class="hero" id="top">
+  <h1>2026-07-07 部門AI紀錄報告</h1>
+  <p class="subtitle">從需求到規格書——如何用 AI 打造新的協作 SOP</p>
+</header>
+
+<main>
+
+  <section id="intro">
+    <h2 class="section-title">📌 前言</h2>
+    <p class="section-lead">AI是我的好夥伴!!</p>
+    <div class="intro-box">
+      這份報告想分享的是我怎麼把不同的 AI 工具當成分工明確的 agent 來用：一個負責把需求講清楚、一個負責把畫面做出來、一個負責把細節磨好、一個負責把規格寫成文件。這半年我讓 <strong>Claude、Gemini、Kiro</strong> 各自扮演好自己的角色，串成一條從一句需求走到一份規格文件的協作方式，希望能成為軟體與企劃同仁都能直接上手的參考範本。
+    </div>
+  </section>
+
+  <section id="flow">
+    <h2 class="section-title">🔄 AI協作流程 SOP</h2>
+    <p class="section-lead">想法明確就直接寫規格，聚焦不了就先做 demo 玩玩看，兩條路最後會合流</p>
+    <div class="sop-flow">
+      <div class="sop-step">💡 有了初步要做的事情</div>
+      <div class="sop-arrow">↓</div>
+      <div class="sop-step">🗣️ 和規格 agent 討論並聚焦想法</div>
+      <div class="sop-arrow">↓</div>
+      <div class="sop-branch">
+        <div class="sop-path">
+          <div class="sop-path-label">想法明確</div>
+          <div class="sop-step">✍️ 寫出觸發條件與核心循環</div>
+          <div class="sop-arrow">↓</div>
+          <div class="sop-step">🥊 被攻防 agent 打槍、發現缺東西</div>
+          <div class="sop-arrow">↓</div>
+          <div class="sop-step">🔧 回去改規格</div>
+        </div>
+        <div class="sop-path">
+          <div class="sop-path-label">聚焦不了</div>
+          <div class="sop-step">🪄 生 demo html 玩玩看感覺</div>
+          <div class="sop-arrow">↓</div>
+          <div class="sop-step">🛠️ 利用 Kiro 修改細節</div>
+          <div class="sop-arrow">↓</div>
+          <div class="sop-step">↩️ 把 html 拋回企劃 agent</div>
+        </div>
+      </div>
+      <div class="sop-merge">
+        <svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 25 0 L 50 28" stroke="#6d5bd0" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 75 0 L 50 28" stroke="#6d5bd0" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M 50 28 L 50 40" stroke="#6d5bd0" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="sop-arrow sop-merge-fallback">↓</div>
+      <div class="sop-step highlight">📄 得到 markdown 規格檔案</div>
+      <div class="sop-arrow">↓</div>
+      <div class="sop-step highlight">📊 透過 skill 生成 Google Sheet 規格檔案</div>
+      <div class="sop-arrow">↓</div>
+      <div class="sop-step">🎨 依 demo／規格產生其他產物（美術清單／數據需求／音樂音效清單）→ Google Sheet</div>
+    </div>
+  </section>
+
+  <section id="agent">
+    <h2 class="section-title">🤖 規格 Agent 小隊出動！</h2>
+    <p class="section-lead">企劃 agent + 攻防 agent + demo agent，三個各司其職，實際用了之後覺得還不錯</p>
+
+    <div class="agent-squad">
+      <div class="agent-card">
+        <div class="agent-avatar">📋</div>
+        <h3>企劃 Agent</h3>
+        <p class="agent-role">聚焦想法・產出規格</p>
+        <p class="agent-desc">和你一起從各種資料中整理概念，還會建議去 Query Genie 找對應數據驗證。第一階段先產出觸發條件與核心循環、營運目的與需求、規格預期成效，確認理解正確後，第二階段產出 markdown，交給攻防 agent 攻擊，逐項討論解決後再更新 markdown。</p>
+      </div>
+      <div class="agent-card">
+        <div class="agent-avatar">🥊</div>
+        <h3>攻防 Agent</h3>
+        <p class="agent-role">三視角把關</p>
+        <p class="agent-desc">產出規格的同一次回覆裡，自動模擬「軟體／美術／主管」三種視角做攻防把關，不只檢查文字讀不讀得懂，也會抓業務邏輯漏洞（例如獎池用罄、活動重疊觸發、跨市場差異）。</p>
+      </div>
+      <div class="agent-card">
+        <div class="agent-avatar">🪄</div>
+        <h3>Demo Agent</h3>
+        <p class="agent-role">把想法變成畫面</p>
+        <p class="agent-desc">好好地把 demo html 做出來，讓聚焦不了的想法可以先玩玩看、找感覺，再把結果拋回企劃 agent 繼續往下走。</p>
+      </div>
+    </div>
+
+    <div class="agent-extra">
+      <div class="agent-extra-item">
+        <span class="agent-extra-icon">🧠</span>
+        <div>
+          <strong>自我學習詞彙庫</strong>
+          <p>企劃 Agent 內建自我學習詞彙庫，遇到不確定的專案專有名詞會主動詢問並記錄，之後的規格對話都能沿用。</p>
+        </div>
+      </div>
+      <div class="agent-extra-item">
+        <span class="agent-extra-icon">📚</span>
+        <div>
+          <strong>Obsidian 規格 Wiki</strong>
+          <p>用 Obsidian 建立規格 know-how 及成效檢討 wiki，討論相關規格時引用 wiki 內容來攻防，讓過去的經驗持續累積、不用每次重新摸索。</p>
+        </div>
+      </div>
+      <div class="agent-extra-item">
+        <span class="agent-extra-icon">📊</span>
+        <div>
+          <strong>MD 轉 Google Sheet Skill</strong>
+          <p>規格 markdown 用訓練好的 skill 直接生成慣用的 Google Sheet 檔案，skill 內規範好各項數值；貼進 Google Sheet 後，裡面的 Gemini 還能用 markdown 格式繼續擴充美術清單、數據需求等細節。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="landed">
+    <h2 class="section-title">✅ 專案實戰</h2>
+    <p class="section-lead">一邊實作的同時，一邊和AI磨合，發現美麗新世界</p>
+    <table class="landed">
+      <tr><th>專案</th><th>專案時間</th><th>狀態</th><th>相關文件</th></tr>
+      <tr>
+        <td>官網改版</td>
+        <td>2026-05-14 ~ 2026-06-03</td>
+        <td><span class="badge badge-green">已發包</span></td>
+        <td><a class="mini-link" href="https://internationalgamessystem-my.sharepoint.com/:x:/g/personal/sakochen_igs_com_tw/IQDkUdpNMfEgQbNgTF_PD_RbARBz_PQMCmCi6j2djST1_Rs" target="_blank" rel="noopener">🔗 查看規格文件</a></td>
+      </tr>
+      <tr>
+        <td>咩有你在，我怎麼過</td>
+        <td>2026-06-02 ~ 2026-07-08</td>
+        <td><span class="badge badge-amber">即將發包</span></td>
+        <td><a class="mini-link" href="https://docs.google.com/spreadsheets/d/1LFBKoj5IXm9J73xewy2tlqOoNs0c_XfaNVTLI5Y3Byk/edit?gid=168609602#gid=168609602" target="_blank" rel="noopener">🔗 查看規格文件</a></td>
+      </tr>
+      <tr>
+        <td>批次上傳</td>
+        <td>2026-06-08 ~ 2026-06-23</td>
+        <td><span class="badge badge-teal">已驗證待上線</span></td>
+        <td><a class="mini-link" href="https://internationalgamessystem.sharepoint.com/:x:/r/teams/JINJINJIN_SEA/_layouts/15/Doc.aspx?sourcedoc=%7B53D09CED-F2C5-4AFA-B123-1E025668D49A%7D&file=%E3%80%8A%E9%87%91%E5%A5%BD%E9%81%8B%E5%A8%9B%E6%A8%82%E5%9F%8E%E3%80%8B%E9%81%93%E5%85%B7%E7%AE%A1%E7%90%86%E7%B3%BB%E7%B5%B1_SEA.xlsx&action=default&mobileredirect=true&DefaultItemOpen=1" target="_blank" rel="noopener">🔗 查看規格文件</a></td>
+      </tr>
+      <tr>
+        <td>漢堡廣告版</td>
+        <td>2026-06-16 ~ 2026-06-24</td>
+        <td><span class="badge badge-teal">已驗證待上線</span></td>
+        <td><a class="mini-link" href="https://docs.google.com/spreadsheets/d/1pHGuRckDJaU4rOlvUOMbYkd8__Tk1t8SQGD9rnWvJBc/edit?gid=1372728749#gid=1372728749" target="_blank" rel="noopener">🔗 查看規格文件</a></td>
+      </tr>
+      <tr>
+        <td>官網萬聖節活動</td>
+        <td>2026-06-23 ~ 2026-07-01</td>
+        <td><span class="badge badge-green">已發包</span></td>
+        <td><a class="mini-link" href="https://docs.google.com/spreadsheets/d/1vFQhD4WKKVsEGUoqSSwX2fGsvasPI3rWKDZp6_cmFTA/edit?gid=997026869#gid=997026869" target="_blank" rel="noopener">🔗 查看規格文件</a></td>
+      </tr>
+      <tr>
+        <td>新日返水週返水規格</td>
+        <td>2026-07-02 ~ 進行中</td>
+        <td><span class="badge badge-gray">草案</span></td>
+        <td><a class="mini-link" href="https://izumiayaa.github.io/202607pspec/" target="_blank" rel="noopener">🔗 查看規格文件</a></td>
+      </tr>
+      <tr>
+        <td>信任幣商標誌規格</td>
+        <td>2026-07-07 ~ 進行中</td>
+        <td><span class="badge badge-gray">草案</span></td>
+        <td><a class="mini-link" href="https://docs.google.com/spreadsheets/d/1CMTaaGd1aL1M7GQ0O_wBUETSaDo64kBIe4r8sB_aGW0/edit?gid=1212357339#gid=1212357339" target="_blank" rel="noopener">🔗 查看規格文件</a></td>
+      </tr>
+    </table>
+  </section>
+
+  <section id="benefit">
+    <h2 class="section-title">📈 節省了多少工時-以官網改版為例</h2>
+    <p class="section-lead">這套做法上手之後，實際感受到的效益大概是這樣</p>
+    <div class="stat-highlight">
+      <div class="stat-num-big">10天 → 2天</div>
+      <div class="stat-label-big">單一功能規格產出時間</div>
+    </div>
+    <ol class="content-list">
+      <li>Demo／攻防 agent 已先確認過功能與邊界值，規格書送出後不用再大改</li>
+      <li>攻防 agent 一次回覆就給出軟體／美術／主管三視角意見，在開會前先自我攻防一輪準備考古題</li>
+      <li>規格skill 讓 markdown 一鍵轉成 Google Sheet，省去手動貼表格、調格式的時間</li>
+      <li>共通設定與 Obsidian wiki 累積的攻防經驗可以直接沿用，新規格不用每次重新踩雷</li>
+      <li>企劃agent可以幫你模擬不同狀況的user case</li>
+    </ol>
+  </section>
+
+  <section id="compare">
+    <h2 class="section-title">⚖️ 工具比一比</h2>
+    <p class="section-lead">同一件事，換個工具做法差在哪，挑一個適合自己專案的方式</p>
+
+    <div class="compare-wrap">
+      <h3>生成 Demo：Gemini vs Claude vs Kiro</h3>
+      <table class="compare">
+        <tr><th>面向</th><th>Gemini</th><th>Claude</th><th>Kiro</th></tr>
+        <tr><td>生成方式</td><td>Canvas 可直接生成互動網頁 Demo</td><td>以程式碼產出，需自行渲染預覽</td><td>在介面中操作生成與調整畫面</td></tr>
+        <tr><td>上手難度</td><td>對話輸入即可</td><td>對話輸入即可</td><td>需要能看懂／操作程式碼</td></tr>
+        <tr><td>使用優點</td><td>生成的樣子比較漂亮</td><td>準確度與摘要能力較好</td><td>小細節可以直接動手改</td></tr>
+        <tr><td>適合階段</td><td>從零快速生成第一版 Demo 雛形</td><td>需求邏輯開發、規格程式化</td><td>Demo 外觀與互動細節微調</td></tr>
+      </table>
+    </div>
+
+    <div class="compare-wrap">
+      <h3>生成規格書：Kiro vs Claude vs Hermes</h3>
+      <table class="compare">
+        <tr><th>面向</th><th>Kiro</th><th>Claude</th><th>Hermes(Telegram)</th></tr>
+        <tr><td>規格完整度</td><td>偏向畫面規格，商業邏輯需另外補充</td><td>可一次涵蓋商業邏輯、流程、邊界案例</td><td>自我迭代效果更佳，但不能針對單句請AI修改</td></tr>
+        <tr><td>適合產物</td><td>系統規格</td><td>規格書、簡報產出</td><td>有制式規範的清單</td></tr>
+      </table>
+    </div>
+
+    <div class="compare-wrap">
+      <h3>Google Sheet + Gemini vs 365 Excel + Claude</h3>
+      <table class="compare">
+        <tr><th>面向</th><th>Google Sheet (Gemini) </th><th>365 Excel (Claude)</th></tr>
+        <tr><td>協作即時性</td><td>多人即時共編體驗較佳</td><td>權限控管較麻煩</td></tr>
+        <tr><td>AI與文書</td><td>Gemini在實作、思考與串聯上仍有進步空間</td><td>Claude很聰明能夠直接填入很棒</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="issues">
+    <h2 class="section-title">🧩 現在的難題</h2>
+    <p class="section-lead">這套方法還在持續調整</p>
+    <div class="feels-grid">
+      <div class="feels-card">
+        <div class="feels-emoji">🚧</div>
+        <p class="feels-quote">「提案先確認了規格，但發包需要美術清單」</p>
+        <p class="feels-desc">規格轉出 Google Sheet 後，中途想補新產物（比如追加一份美術清單）目前還在找更穩定的做法。</p>
+      </div>
+      <div class="feels-card">
+        <div class="feels-emoji">🔀</div>
+        <p class="feels-quote">「同樣是規格，換個產線就整個不一樣」</p>
+        <p class="feels-desc">規格在特色遊戲／網頁平台／APP平台／WEB平台的需求都不太一樣，沒辦法無腦套用同一份模板。</p>
+      </div>
+      <div class="feels-card">
+        <div class="feels-emoji">💭</div>
+        <p class="feels-quote">「比起 AI 幻覺，好像技術規格太多了」</p>
+        <p class="feels-desc">AI 生成過多技術規格不符實際使用，可能說太多話、詞不達意，甚至忘記前面討論過的成果。</p>
+      </div>
+      <div class="feels-card">
+        <div class="feels-emoji">🔗</div>
+        <p class="feels-quote">「流程能不能一路做到底？」</p>
+        <p class="feels-desc">是否要優化成一條龍產出：企劃 → demo／簡報 → markdown → 軟體產出，一路銜接不中斷，目前還在評估中。</p>
+      </div>
+      <div class="feels-card">
+        <div class="feels-emoji">📸</div>
+        <p class="feels-quote">「截圖、錄影這件事，AI 暫時還是搶不走」</p>
+        <p class="feels-desc">代圖仍倚賴人工截圖，比較精準，也比較省 Token。</p>
+      </div>
+      <div class="feels-card">
+        <div class="feels-emoji">🔍</div>
+        <p class="feels-quote">「AI 幫幫我爬規格和田野調查」</p>
+        <p class="feels-desc">期待未來能有平台規格檢索、Code 檢索，就像 Query Genie 一樣，直接問 AI 就能得到答案。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="future">
+    <h2 class="section-title">🔭 未來想再進一步的方向</h2>
+    <p class="section-lead">針對上面幾個難題，接下來想嘗試的方向</p>
+    <div class="future-grid">
+      <div class="future-card">
+        <div class="future-emoji">➕</div>
+        <p class="future-title">支援中途追加產物</p>
+        <p class="future-desc">研究讓 skill 支援「中途追加產物」的模式，讓 Google Sheet 可以持續擴充，而不是一次性生成就定型。</p>
+      </div>
+      <div class="future-card">
+        <div class="future-emoji">📐</div>
+        <p class="future-title">建立規格類型範本</p>
+        <p class="future-desc">針對不同規格類型（特色遊戲／網頁／APP／WEB平台）建立各自的規格範本，讓格式套用更準確。</p>
+      </div>
+      <div class="future-card">
+        <div class="future-emoji">🎯</div>
+        <p class="future-title">優化 Prompt 更精簡</p>
+        <p class="future-desc">持續優化 prompt 的下法，讓輸出更精簡、更聚焦。</p>
+      </div>
+      <div class="future-card">
+        <div class="future-emoji">🤝</div>
+        <p class="future-title">推動跨職能協作</p>
+        <p class="future-desc">讓軟體、美術、企劃更早一起加入規格討論，而不是規格產出後才各自分開對接。</p>
+      </div>
+      <div class="future-card">
+        <div class="future-emoji">⚙️</div>
+        <p class="future-title">嘗試代圖自動化</p>
+        <p class="future-desc">嘗試找出代圖流程中可以自動化的部分，在維持精準度的前提下減少人工截圖的負擔。</p>
+      </div>
+      <div class="future-card">
+        <div class="future-emoji">🧭</div>
+        <p class="future-title">讓 AI 自己找參考素材</p>
+        <p class="future-desc">讓 AI 自己知道製作時需要參考什麼素材，例如平台的哪份規格、該查哪些數據，不用每次都要人工告知。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  這套做法還在持續優化中，歡迎大家實際套用後回饋意見，也歡迎直接拿去用在自己的專案上，一起把這套 AI 協作方法越磨越順！<br>
+  🫧 ACD_RD5 編導組 慶宜
+</footer>
+
+</body>
+</html>
